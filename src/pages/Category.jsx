@@ -9,6 +9,9 @@ function Category() {
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [responses, setResponses] = useState([]);
+  const [loadingParticle, setLoadingParticle] = useState(false);
+  const [loadingLiquid, setLoadingLiquid] = useState(false);
+  const [loadingInfusion, setLoadingInfusion] = useState(false);
 
   const handleImageChange = (event, setImage) => {
     const file = event.target.files[0];
@@ -21,64 +24,127 @@ function Category() {
     }
   };
 
-  const handleSubmit = async () => {
-    setIsLoading(true);
-    setResponses([]); // Clear previous responses
+  // const handleSubmit = async () => {
+  //   setIsLoading(true);
+  //   setResponses([]); // Clear previous responses
 
-    const requests = [];
+  //   const requests = [];
 
-    if (particleImage) {
-      const particleBlob = await fetch(particleImage).then(res => res.blob());
-      const particleFormData = new FormData();
-      particleFormData.append('image', particleBlob, 'particleImage.jpg');
-      requests.push(
-        axios.post("http://127.0.0.1:8080/predict-tea-variant", particleFormData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        }).then(response => ({
-          type: 'Tea Category:',
-          data: response.data.tea_variant
-        }))
-      );
-    }
+  //   if (particleImage) {
+  //     const particleBlob = await fetch(particleImage).then(res => res.blob());
+  //     const particleFormData = new FormData();
+  //     particleFormData.append('image', particleBlob, 'particleImage.jpg');
+  //     requests.push(
+  //       axios.post("http://127.0.0.1:8080/predict-tea-variant", particleFormData, {
+  //         headers: { 'Content-Type': 'multipart/form-data' }
+  //       }).then(response => ({
+  //         type: 'Tea Category:',
+  //         data: response.data.tea_variant
+  //       }))
+  //     );
+  //   }
 
-    if (liquidImage) {
-      const liquidBlob = await fetch(liquidImage).then(res => res.blob());
-      const liquidFormData = new FormData();
-      liquidFormData.append('image', liquidBlob, 'liquidImage.jpg');
-      requests.push(
-        axios.post("http://127.0.0.1:8080/predict", liquidFormData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        }).then(response => ({
-          type: 'Elevation(Liquid):',
-          data: response.data.tea_elevation
-        }))
-      );
-    }
+  //   if (liquidImage) {
+  //     const liquidBlob = await fetch(liquidImage).then(res => res.blob());
+  //     const liquidFormData = new FormData();
+  //     liquidFormData.append('image', liquidBlob, 'liquidImage.jpg');
+  //     requests.push(
+  //       axios.post("http://127.0.0.1:8080/predict_liquid", liquidFormData, {
+  //         headers: { 'Content-Type': 'multipart/form-data' }
+  //       }).then(response => ({
+  //         type: 'Elevation(Liquid):',
+  //         data: response.data.prediction
+  //       }))
+  //     );
+  //   }
 
-    if (infusionImage) {
-      const infusionBlob = await fetch(infusionImage).then(res => res.blob());
-      const infusionFormData = new FormData();
-      infusionFormData.append('image', infusionBlob, 'infusionImage.jpg');
-      requests.push(
-        axios.post("http://127.0.0.1:8080/predict-infusion", infusionFormData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        }).then(response => ({
-          type: 'Elevation(Infusion):',
-          data: response.data.tea_elevation
-        }))
-      );
-    }
+  //   if (infusionImage) {
+  //     const infusionBlob = await fetch(infusionImage).then(res => res.blob());
+  //     const infusionFormData = new FormData();
+  //     infusionFormData.append('image', infusionBlob, 'infusionImage.jpg');
+  //     requests.push(
+  //       axios.post("http://127.0.0.1:8080/predict_infusion", infusionFormData, {
+  //         headers: { 'Content-Type': 'multipart/form-data' }
+  //       }).then(response => ({
+  //         type: 'Elevation(Infusion):',
+  //         data: response.data.tea_elevation
+  //       }))
+  //     );
+  //   }
 
-    try {
-      const results = await Promise.all(requests);
-      setResponses(results);
-      setShowModal(true);
-    } catch (error) {
-      console.error("Error submitting images:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  //   try {
+  //     const results = await Promise.all(requests);
+  //     setResponses(results);
+  //     setShowModal(true);
+  //   } catch (error) {
+  //     console.error("Error submitting images:", error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+
+  const handleParticleSubmit = async () => {
+  if (!particleImage) return;
+  setLoadingParticle(true);
+  try {
+    const blob = await fetch(particleImage).then(res => res.blob());
+    const formData = new FormData();
+    formData.append("image", blob, "particleImage.jpg");
+
+    const response = await axios.post("http://127.0.0.1:8080/predict-tea-variant", formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+
+    setResponses([{ type: "Tea Category:", data: response.data.tea_variant }]);
+    setShowModal(true);
+  } catch (error) {
+    console.error("Particle error:", error);
+  } finally {
+    setLoadingParticle(false);
+  }
+};
+
+const handleLiquidSubmit = async () => {
+  if (!liquidImage) return;
+  setLoadingLiquid(true);
+  try {
+    const blob = await fetch(liquidImage).then(res => res.blob());
+    const formData = new FormData();
+    formData.append("image", blob, "liquidImage.jpg");
+
+    const response = await axios.post("http://127.0.0.1:8080/predict_liquid", formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+
+    setResponses([{ type: "Elevation (Liquid):", data: response.data.prediction }]);
+    setShowModal(true);
+  } catch (error) {
+    console.error("Liquid error:", error);
+  } finally {
+    setLoadingLiquid(false);
+  }
+};
+
+const handleInfusionSubmit = async () => {
+  if (!infusionImage) return;
+  setLoadingInfusion(true);
+  try {
+    const blob = await fetch(infusionImage).then(res => res.blob());
+    const formData = new FormData();
+    formData.append("image", blob, "infusionImage.jpg");
+
+    const response = await axios.post("http://127.0.0.1:8080/predict_infusion", formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+
+    setResponses([{ type: "Elevation (Infusion):", data: response.data.prediction }]);
+    setShowModal(true);
+  } catch (error) {
+    console.error("Infusion error:", error);
+  } finally {
+    setLoadingInfusion(false);
+  }
+};
 
   const closeModal = () => {
     setShowModal(false);
@@ -92,7 +158,7 @@ function Category() {
       <div className="c-inputs">
         <div className="input-feild">
           <label>Add Particle Image:</label>
-          <div className="input-image">
+          <div className="input-image" style={{ marginBottom: "20px" }}>
             <input
               type="file"
               name="particle"
@@ -100,10 +166,29 @@ function Category() {
             />
             {particleImage && <img src={particleImage} alt="Particle" />}
           </div>
+        <button
+          className="submit-button"
+          disabled={!particleImage || loadingParticle}
+          onClick={handleParticleSubmit}
+          style={
+            !particleImage || loadingParticle
+              ? { backgroundColor: "gray", color: "darkgray" }
+              : { backgroundColor: "green" }
+          }
+        >
+          {loadingParticle ? (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <div className="spinner" style={{ marginRight: "10px" }}></div>
+              Processing...
+            </div>
+          ) : (
+            "Submit"
+          )}
+        </button>
         </div>
         <div className="input-feild">
           <label>Add Liquid Image:</label>
-          <div className="input-image">
+          <div className="input-image" style={{ marginBottom: "20px" }}>
             <input
               type="file"
               name="liquid"
@@ -111,10 +196,29 @@ function Category() {
             />
             {liquidImage && <img src={liquidImage} alt="Liquid" />}
           </div>
+        <button
+          className="submit-button"
+          disabled={!liquidImage || loadingLiquid}
+          onClick={handleLiquidSubmit}
+          style={
+            !liquidImage || loadingLiquid
+              ? { backgroundColor: "gray", color: "darkgray" }
+              : { backgroundColor: "green" }
+          }
+        >
+          {loadingLiquid ? (
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <div className="spinner" style={{ marginRight: "10px" }}></div>
+              Processing...
+            </div>
+          ) : (
+            "Submit"
+          )}
+        </button>
         </div>
         <div className="input-feild">
           <label>Add Infusion Image:</label>
-          <div className="input-image">
+          <div className="input-image" style={{ marginBottom: "20px" }}>
             <input
               type="file"
               name="infusion"
@@ -122,9 +226,28 @@ function Category() {
             />
             {infusionImage && <img src={infusionImage} alt="Infusion" />}
           </div>
+          <button
+            className="submit-button"
+            disabled={!infusionImage|| loadingInfusion}
+            onClick={handleInfusionSubmit}
+            style={
+              !infusionImage || loadingInfusion
+                ? { backgroundColor: "gray", color: "darkgray" }
+                : { backgroundColor: "green" }
+            }
+          >
+            {loadingInfusion ? (
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <div className="spinner" style={{ marginRight: "10px" }}></div>
+                Processing...
+              </div>
+            ) : (
+              "Submit"
+            )}
+          </button>
         </div>
       </div>
-      <button
+      {/* <button
         className="submit-button"
         disabled={isSubmitDisabled || isLoading}
         onClick={handleSubmit}
@@ -142,7 +265,7 @@ function Category() {
         ) : (
           "Submit"
         )}
-      </button>
+      </button> */}
 
       {showModal && (
         <div className="modal-overlay">
