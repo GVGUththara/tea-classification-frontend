@@ -21,22 +21,22 @@ function Report() {
 
   const handleSubmit = async () => {
     setIsLoading(true);
-    setAnalysisData(null); // Clear previous result
+    setAnalysisData(null);
 
     try {
       const formData = new FormData();
       if (particleImage) {
-        // Convert base64 to a Blob
-        const particleBlob = await fetch(particleImage).then((res) => res.blob());
+        const particleBlob = await fetch(particleImage).then((res) =>
+          res.blob()
+        );
         formData.append("image", particleBlob, "particleImage.jpg");
 
         const response = await axios.post(
-          "http://127.0.0.1:8080/upload?image",
+          "http://127.0.0.1:8080/generate_report",
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
 
-        // Set the received data from the server
         setAnalysisData(response.data);
       } else {
         console.error("No image provided.");
@@ -49,9 +49,7 @@ function Report() {
     }
   };
 
-  const closeModal = () => {
-    setShowModal(false);
-  };
+  const closeModal = () => setShowModal(false);
 
   const handleViewImage = (imageData) => {
     if (imageData) {
@@ -104,17 +102,18 @@ function Report() {
       {showModal && analysisData && (
         <div className="modal-overlay">
           <div className="modal">
-            
- {/* Tea Variant */}
- {analysisData.tea_variant && (
+            <h1>Report</h1>
+            {/* Tea Variant */}
+            {analysisData.tea_variant && (
               <div>
                 <h2>Tea Variant:</h2>
                 <h4>{analysisData.tea_variant}</h4>
               </div>
             )}
-            <h1>Results!</h1>
-            {/* Fiber Image and Message */}
-            {analysisData.fiber_stats && analysisData.fiber_stats.number_of_thin_particles > 0 ? (
+
+            {/* Fiber Image */}
+            {analysisData.fiber_statistics &&
+            analysisData.fiber_statistics.number_of_thin_particles > 0 ? (
               <div>
                 <h4>Extracted Fibers:</h4>
                 {analysisData.fiber_image ? (
@@ -148,25 +147,31 @@ function Report() {
               <p>No fibers detected.</p>
             )}
 
-          
-
             {/* Fiber Stats */}
-            {analysisData.fiber_stats && (
+            {analysisData.fiber_statistics && (
               <div>
-                <p>Total Number of Particles: {analysisData.fiber_stats.total_number_of_particles || 0}</p>
-                <h4>Fiber Analysis:</h4>
-                <p>Number of Fiber Particles: {analysisData.fiber_stats.number_of_thin_particles || 0}</p>
-                
                 <p>
-                  Average Ratio of Fibers:{" "}
-                  {typeof analysisData.fiber_stats.average_ratio_thin_to_total === "number"
-                    ? analysisData.fiber_stats.average_ratio_thin_to_total.toFixed(2)
-                    : "N/A"}
+                  Total Number of Particles:{" "}
+                  {analysisData.fiber_statistics.total_number_of_particles || 0}
+                </p>
+                <h4>Fiber Analysis:</h4>
+                <p>
+                  Number of Fiber Particles:{" "}
+                  {analysisData.fiber_statistics.number_of_thin_particles || 0}
+                </p>
+                <p>
+                  Fiber Percentage:{" "}
+                  {(
+                    analysisData.fiber_statistics.fiber_percentage ?? 0
+                  ).toFixed(2)}
+                  %
                 </p>
               </div>
             )}
-  {/* Stroke Image and Message */}
-  {analysisData.stroke_stats && analysisData.stroke_stats.number_of_brown_particles > 0 ? (
+
+            {/* Stroke Image */}
+            {analysisData.stroke_statistics &&
+            analysisData.stroke_statistics.number_of_brown_particles > 0 ? (
               <div>
                 <h4>Extracted Strokes:</h4>
                 {analysisData.stroke_image ? (
@@ -199,21 +204,27 @@ function Report() {
             ) : (
               <p>No strokes detected to display.</p>
             )}
+
             {/* Stroke Stats */}
-            {analysisData.stroke_stats && (
+            {analysisData.stroke_statistics && (
               <div>
                 <h4>Stroke Analysis:</h4>
-                <p>Number of Stroke Particles: {analysisData.stroke_stats.number_of_brown_particles || 0}</p>
                 <p>
-                  Average Ratio of Strokes:{" "}
-                  {typeof analysisData.stroke_stats.brown_particle_ratio === "number"
-                    ? analysisData.stroke_stats.brown_particle_ratio.toFixed(2)
-                    : "N/A"}
+                  Number of Stroke Particles:{" "}
+                  {analysisData.stroke_statistics.number_of_brown_particles ||
+                    0}
+                </p>
+                <p>
+                  Stroke Percentage:{" "}
+                  {(
+                    (analysisData.stroke_statistics.number_of_brown_particles /
+                      analysisData.fiber_statistics.total_number_of_particles) *
+                      100 || 0
+                  ).toFixed(2)}
+                  %
                 </p>
               </div>
             )}
-
-           
 
             <button
               onClick={closeModal}
