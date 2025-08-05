@@ -22,8 +22,11 @@ function HomePage() {
           category, and composition.
         </p>
         <div className="button-container">
+          <button className="home-button" onClick={() => navigate("/variant")}>
+            Variant Identification
+          </button>
           <button className="home-button" onClick={() => navigate("/category")}>
-            Find Category
+            Elevation Identification
           </button>
           <button className="home-button" onClick={() => navigate("/fiber")}>
             Fiber Analysis

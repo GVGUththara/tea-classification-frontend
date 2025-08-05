@@ -7,6 +7,7 @@ import Category from "./pages/Category";
 import Fiber from "./pages/Fiber";
 import Stroke from "./pages/Stroke";
 import Report from "./pages/Report";
+import Variant from "./pages/TeaVariant";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/fiber" element={<Fiber />} />
         <Route path="/stroke" element={<Stroke />} />
         <Route path="/report" element={<Report />} />
+        <Route path="/variant" element={<Variant />} />
       </Routes>
     </Router>
   );

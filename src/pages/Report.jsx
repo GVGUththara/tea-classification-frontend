@@ -67,7 +67,7 @@ function Report() {
 
       <div className="c-inputs">
         <div className="input-feild">
-          <label>Input Image:</label>
+          <label>Add Particle Image:</label>
           <div className="input-image">
             <input
               type="file"
